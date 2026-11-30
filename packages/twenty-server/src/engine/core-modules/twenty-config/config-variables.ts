@@ -2498,7 +2498,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
     description:
-      'Address autocomplete driver: GOOGLE_PLACES (worldwide, requires GOOGLE_MAP_API_KEY) or BASE_ADRESSE_NATIONALE (French national address database, France only, no key needed)',
+      'Address autocomplete driver: GOOGLE_PLACES (worldwide, requires GOOGLE_MAP_API_KEY), GEOAPIFY (worldwide, requires GEOAPIFY_API_KEY) or BASE_ADRESSE_NATIONALE (French national address database, France only, no key needed)',
     type: ConfigVariableType.ENUM,
     options: Object.values(ADDRESS_AUTOCOMPLETE_DRIVER_TYPE),
   })
@@ -2521,6 +2521,20 @@ export class ConfigVariables {
         ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GOOGLE_PLACES,
   )
   GOOGLE_MAP_API_KEY: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.ADVANCED_SETTINGS,
+    isSensitive: true,
+    description: 'Geoapify API key for address autocomplete',
+    type: ConfigVariableType.STRING,
+  })
+  @ValidateIf(
+    (env) =>
+      env.IS_MAPS_AND_ADDRESS_AUTOCOMPLETE_ENABLED &&
+      env.ADDRESS_AUTOCOMPLETE_DRIVER ===
+        ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GEOAPIFY,
+  )
+  GEOAPIFY_API_KEY: string;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
