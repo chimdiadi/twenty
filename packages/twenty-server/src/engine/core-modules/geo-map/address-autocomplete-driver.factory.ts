@@ -5,6 +5,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type AddressAutocompleteDriver } from 'src/engine/core-modules/geo-map/drivers/types/address-autocomplete-driver.type';
 
 import { AddressAutocompleteBanDriver } from 'src/engine/core-modules/geo-map/drivers/ban/address-autocomplete-ban.driver';
+import { AddressAutocompleteGeoapifyDriver } from 'src/engine/core-modules/geo-map/drivers/geoapify/address-autocomplete-geoapify.driver';
 import { AddressAutocompleteGooglePlacesDriver } from 'src/engine/core-modules/geo-map/drivers/google-places/address-autocomplete-google-places.driver';
 import { ADDRESS_AUTOCOMPLETE_DRIVER_TYPE } from 'src/engine/core-modules/geo-map/constants/address-autocomplete-driver-type.constant';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
@@ -26,6 +27,7 @@ export class AddressAutocompleteDriverFactory extends DriverFactoryBase<AddressA
     return [
       this.twentyConfigService.get('ADDRESS_AUTOCOMPLETE_DRIVER'),
       this.twentyConfigService.get('GOOGLE_MAP_API_KEY'),
+      this.twentyConfigService.get('GEOAPIFY_API_KEY'),
     ].join('|');
   }
 
@@ -41,6 +43,11 @@ export class AddressAutocompleteDriverFactory extends DriverFactoryBase<AddressA
         );
       case ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.BASE_ADRESSE_NATIONALE:
         return new AddressAutocompleteBanDriver(httpClient);
+      case ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GEOAPIFY:
+        return new AddressAutocompleteGeoapifyDriver(
+          this.twentyConfigService.get('GEOAPIFY_API_KEY'),
+          httpClient,
+        );
       default:
         throw new Error(`Invalid address autocomplete driver: ${driver}`);
     }
@@ -50,12 +57,15 @@ export class AddressAutocompleteDriverFactory extends DriverFactoryBase<AddressA
     const isEnabled = this.twentyConfigService.get(
       'IS_MAPS_AND_ADDRESS_AUTOCOMPLETE_ENABLED',
     );
+    const driver = this.twentyConfigService.get('ADDRESS_AUTOCOMPLETE_DRIVER');
     const isGooglePlacesWithoutApiKey =
-      this.twentyConfigService.get('ADDRESS_AUTOCOMPLETE_DRIVER') ===
-        ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GOOGLE_PLACES &&
+      driver === ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GOOGLE_PLACES &&
       !isNonEmptyString(this.twentyConfigService.get('GOOGLE_MAP_API_KEY'));
+    const isGeoapifyWithoutApiKey =
+      driver === ADDRESS_AUTOCOMPLETE_DRIVER_TYPE.GEOAPIFY &&
+      !isNonEmptyString(this.twentyConfigService.get('GEOAPIFY_API_KEY'));
 
-    if (!isEnabled || isGooglePlacesWithoutApiKey) {
+    if (!isEnabled || isGooglePlacesWithoutApiKey || isGeoapifyWithoutApiKey) {
       return null;
     }
 
